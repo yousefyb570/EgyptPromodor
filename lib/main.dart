@@ -65,7 +65,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
   };
 
   // قائمة المهام اليومية
-  List> tasks = [];
+  List<dynamic> tasks = [];
   final TextEditingController _taskController = TextEditingController();
 
   @override
@@ -83,7 +83,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
       selectedSubject = prefs.getString('subject') ?? egyptianCurriculum[selectedStage]!.first;
       final savedTasks = prefs.getString('tasks');
       if (savedTasks != null) {
-        tasks = List>.from(json.decode(savedTasks));
+        tasks = json.decode(savedTasks) as List<dynamic>;
       }
     });
   }
@@ -125,7 +125,6 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
     setState(() {
       isRunning = false;
       if (!isBreak) {
-        // أنهى جلسة مذاكرة
         points += 25;
         completedSessions += 1;
         isBreak = true;
@@ -135,7 +134,6 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
           'خلصت 25 دقيقة تركيز في مادة ($selectedSubject) وكسبت 25 نقطة!\nخد بريك 5 دقايق اشرب حاجة وريح عينك.',
         );
       } else {
-        // أنهى الراحة
         isBreak = false;
         remainingSeconds = focusMinutes * 60;
         _showCelebrationDialog(
@@ -258,7 +256,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF3B82F6).withOpacity(0.3),
+                    color: const Color(0xFF3B82F6).withValues(alpha: 0.3),
                     blurRadius: 10,
                     offset: const Offset(0, 4),
                   )
@@ -287,7 +285,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
@@ -311,7 +309,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
               child: Column(
                 children: [
                   DropdownButtonFormField<String>(
-                    value: selectedStage,
+                    initialValue: selectedStage,
                     decoration: InputDecoration(
                       labelText: 'المرحلة الدراسية',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -332,7 +330,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: selectedSubject,
+                    initialValue: selectedSubject,
                     decoration: InputDecoration(
                       labelText: 'بتذاكر إيه دلوقتي؟',
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -362,7 +360,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 15,
                     offset: const Offset(0, 5),
                   )
@@ -373,7 +371,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
-                      color: primaryColor.withOpacity(0.1),
+                      color: primaryColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -410,7 +408,7 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                       ],
                     ),
                     progressColor: primaryColor,
-                    backgroundColor: primaryColor.withOpacity(0.15),
+                    backgroundColor: primaryColor.withValues(alpha: 0.15),
                     circularStrokeCap: CircularStrokeCap.round,
                   ),
                   const SizedBox(height: 24),
@@ -506,21 +504,21 @@ class _MainStudyScreenState extends State<MainStudyScreen> {
                         return ListTile(
                           contentPadding: EdgeInsets.zero,
                           leading: Checkbox(
-                            value: task['done'],
+                            value: task['done'] == true,
                             activeColor: const Color(0xFF10B981),
                             onChanged: (val) {
                               setState(() {
                                 task['done'] = val ?? false;
-                                if (task['done']) points += 5;
+                                if (task['done'] == true) points += 5;
                               });
                               _saveData();
                             },
                           ),
                           title: Text(
-                            task['title'],
+                            task['title'].toString(),
                             style: TextStyle(
-                              decoration: task['done'] ? TextDecoration.lineThrough : null,
-                              color: task['done'] ? Colors.grey : Colors.black87,
+                              decoration: task['done'] == true ? TextDecoration.lineThrough : null,
+                              color: task['done'] == true ? Colors.grey : Colors.black87,
                             ),
                           ),
                           trailing: IconButton(
